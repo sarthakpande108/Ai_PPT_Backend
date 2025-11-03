@@ -1,0 +1,25 @@
+Performance, scaling & capacity planning
+
+Generation is CPU + I/O heavy; vision validation and LLM calls can require more CPU/GPU.
+
+For baseline, assume average job = 10 slides, 0.5–2s per slide python-pptx CPU, LLM call latency 200ms–5s depending provider. If you expect 1000 jobs/day with peaks of 200 concurrent jobs, use autoscaling worker nodes (K8s HPA) and keep queue metrics to auto-scale workers. Use GPU nodes only for heavy CV tasks if you run models in-house. Cloud LLMs reduce infra but increase cost.
+
+Security & privacy
+
+Secure S3 buckets and signed URLs for downloads (expire quickly).
+
+Encrypt at rest. TLS everywhere.
+
+Role-based access and throttling.
+
+Sanitize user uploaded content. If using third-party LLMs, disclose data handling and provide a privacy toggle (don’t send sensitive content to external APIs).
+
+Audit logs for generation pipeline actions.
+
+Observability & SLAs
+
+Track metrics: jobs/sec, average job latency, queue depth, worker failure rate, LLM error rate.
+
+SLA options: best-effort / 99.9% pipeline up, response times dependent on job complexity.
+
+Instrument tracing (OpenTelemetry) across services.

@@ -1,0 +1,120 @@
+Testing & QA checklist
+
+
+Unit tests for generator functions + template fill logic.
+
+
+Integration tests: submit job → final PPT contains expected placeholders filled.
+
+
+CV tests: create slides that intentionally overflow and verify validator catches them.
+
+
+Visual regression tests (pixel diff) on sample templates.
+
+
+Cross-browser + mobile responsiveness for the carousels.
+
+
+Load test generation pipeline (k6) to observe queue behavior under concurrency.
+
+
+
+Concrete implementation notes / tips
+
+
+Use named placeholders in PPT templates (e.g., shape.name = "TITLE_BOX") so python-pptx can locate shapes reliably.
+
+
+Maintain a template policy file describing capacity constraints (max bullets, font min size). This drives validator thresholds.
+
+
+Keep LLM prompts deterministic with few-shot examples and a strict JSON schema; validate output before applying.
+
+
+When LLMs generate charts, return structured data (x,y) rather than image; worker renders chart images from data for crispness.
+
+
+Make job processing idempotent — if a worker restarts, it should safely resume or re-create artifacts.
+
+
+
+Example job lifecycle (detailed)
+
+
+POST /generate → DB job {id, status=queued}.
+
+
+Worker consumes job: status=running and sets attempts++.
+
+
+Download user content → call LLM to generate structured slides.
+
+
+For each slide:
+
+
+select template/layout (RAG or mapping)
+
+
+fill template using python-pptx
+
+
+render slide to PNG and validate (OCR + rules)
+
+
+if fails -> call LLM to reformat or select alt layout and retry (maxRetriesPerSlide=2)
+
+
+
+
+When all slides validated, package PPTX → upload to S3, mark job completed.
+
+
+
+Costs & infra guidance (ballpark)
+
+
+LLM costs depend on provider & usage — expect LLM & embedding to be the largest variable cost.
+
+
+Vision models and GPUs can be expensive — use cloud inference for CV if you lack dedicated GPUs.
+
+
+Storage: PPTs are small (~500KB–3MB each) but keep retention policy.
+
+
+Start small: run everything on modest VMs + managed DB + S3, then scale workers and add GPUs as needed.
+
+
+
+Deliverables I can produce next (pick any)
+
+
+Clickable React prototype (HTML/CSS/React) with working carousels and mapping panel.
+
+
+FastAPI backend skeleton + job queue + python-pptx demo that produces a simple PPTX.
+
+
+Vision validation PoC: render PPTX → PNG → run Tesseract + bounding box checks.
+
+
+Full infra Terraform skeleton (EKS, RDS, S3, RabbitMQ).
+Tell me which and I’ll generate the code/prototype.
+
+
+
+If you want, I can also:
+
+
+Provide a concrete JSON schema for slide output the LLM must produce (to validate LLM output).
+
+
+Produce a small starter repo structure (file list + sample code) for frontend + backend.
+
+
+Build the clickable prototype now (React + Tailwind) and the minimal backend to produce a PPTX.
+
+
+Which of the above deliverables do you want me to build first?
